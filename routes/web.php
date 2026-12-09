@@ -9,7 +9,7 @@ use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\FacturationController;
 Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -81,4 +81,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/indisponibilites', [DisponibiliteController::class, 'ajouterIndisponibilite'])->name('disponibilites.indispo.ajouter');
         Route::delete('/indisponibilites/{indisponibilite}', [DisponibiliteController::class, 'supprimerIndisponibilite'])->name('disponibilites.indispo.supprimer');
     });
+        // Secrétaire : facturation
+        Route::middleware(VerifierRole::class . ':secretaire')->prefix('facturation')->group(function () {
+            Route::get('/', [FacturationController::class, 'index'])->name('facturation.index');
+            Route::post('/consultations/{consultation}/facturer', [FacturationController::class, 'facturer'])->name('facturation.facturer');
+            Route::get('/factures/{facture}', [FacturationController::class, 'show'])->name('facturation.show');
+            Route::post('/factures/{facture}/paiements', [FacturationController::class, 'paiement'])->name('facturation.paiement');
+        });
 });
