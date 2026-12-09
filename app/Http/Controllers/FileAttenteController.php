@@ -7,7 +7,7 @@ use App\Models\RendezVous;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
+use App\Models\Consultation;
 class FileAttenteController extends Controller
 {
     public function index(Request $request)
@@ -34,7 +34,11 @@ class FileAttenteController extends Controller
             ? User::where('role', 'medecin')->where('actif', true)->orderBy('name')->get()
             : collect();
 
-        return view('file-attente.index', compact('entrees', 'attendus', 'medecins', 'medecinId'));
+                // Pour retrouver la consultation d'un patient déjà en consultation
+                $consultations = Consultation::whereIn('rendez_vous_id', $entrees->pluck('rendez_vous_id'))
+                ->pluck('id', 'rendez_vous_id');
+    
+            return view('file-attente.index', compact('entrees', 'attendus', 'medecins', 'medecinId', 'consultations'));
     }
 
     // Le patient est arrivé : il entre dans la file
@@ -66,31 +70,17 @@ class FileAttenteController extends Controller
         return back();
     }
 
-    // Passe au statut suivant : appelé, en consultation, terminé
-    public function avancer(Request $request, FileAttente $entree)
-    {
-        $this->autoriserMedecin($request, $entree->medecin_id);
-
-        $suivant = [
-            'en_attente' => 'appele',
-            'appele' => 'en_consultation',
-            'en_consultation' => 'termine',
-        ][$entree->statut] ?? null;
-
-        if (! $suivant) {
-            return back();
-        }
-
-        $entree->update(['statut' => $suivant]);
-
-        if ($suivant === 'en_consultation') {
-            $entree->rendezVous->update(['statut' => 'en_cours']);
-        } elseif ($suivant === 'termine') {
-            $entree->rendezVous->update(['statut' => 'termine']);
-        }
-
-        return back();
-    }
+       // La secrétaire ou le médecin appelle le patient
+       public function avancer(Request $request, FileAttente $entree)
+       {
+           $this->autoriserMedecin($request, $entree->medecin_id);
+   
+           if ($entree->statut === 'en_attente') {
+               $entree->update(['statut' => 'appele']);
+           }
+   
+           return back();
+       }
 
     // Un médecin ne gère que sa propre file
     private function autoriserMedecin(Request $request, int $medecinId): void

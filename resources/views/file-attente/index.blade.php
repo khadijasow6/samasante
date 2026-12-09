@@ -75,12 +75,19 @@
                         <td>{{ $entree->heure_arrivee->format('H:i') }}</td>
                         <td><span class="pastille {{ $entree->statut }}">{{ $libelles[$entree->statut] }}</span></td>
                         <td>
-                            @if (isset($actions[$entree->statut]))
+                            @if ($entree->statut === 'en_attente')
                                 <form method="POST" action="{{ route('file-attente.avancer', $entree) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bouton">{{ $actions[$entree->statut] }}</button>
+                                    <button type="submit" class="bouton">Appeler</button>
                                 </form>
+                            @elseif ($entree->statut === 'appele' && auth()->user()->estMedecin())
+                                <form method="POST" action="{{ route('consultations.demarrer', $entree) }}">
+                                    @csrf
+                                    <button type="submit" class="bouton">Commencer la consultation</button>
+                                </form>
+                            @elseif ($entree->statut === 'en_consultation' && auth()->user()->estMedecin() && isset($consultations[$entree->rendez_vous_id]))
+                                <a class="bouton" href="{{ route('consultations.edit', $consultations[$entree->rendez_vous_id]) }}">Reprendre la consultation</a>
                             @endif
                         </td>
                     </tr>
