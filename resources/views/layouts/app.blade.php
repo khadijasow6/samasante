@@ -59,7 +59,7 @@
                 ['File d\'attente', '#'],
                 ['Patients', '#'],
                 ['Consultations', '#'],
-                ['Disponibilités', '#'],
+                ['Disponibilités', 'disponibilites.index'],
             ],
             'administrateur' => [
                 ['Tableau de bord', 'tableau-de-bord'],

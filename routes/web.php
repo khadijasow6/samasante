@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Middleware\VerifierRole;
@@ -41,5 +42,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/{patient}', [PatientController::class, 'show'])->name('patients.show');
         Route::get('/{patient}/modifier', [PatientController::class, 'edit'])->name('patients.edit');
         Route::put('/{patient}', [PatientController::class, 'update'])->name('patients.update');
+    });
+
+    // Médecin : disponibilités et indisponibilités
+    Route::middleware(VerifierRole::class . ':medecin')->prefix('disponibilites')->group(function () {
+        Route::get('/', [DisponibiliteController::class, 'index'])->name('disponibilites.index');
+        Route::post('/horaires', [DisponibiliteController::class, 'ajouterRegle'])->name('disponibilites.regle.ajouter');
+        Route::delete('/horaires/{regle}', [DisponibiliteController::class, 'supprimerRegle'])->name('disponibilites.regle.supprimer');
+        Route::post('/indisponibilites', [DisponibiliteController::class, 'ajouterIndisponibilite'])->name('disponibilites.indispo.ajouter');
+        Route::delete('/indisponibilites/{indisponibilite}', [DisponibiliteController::class, 'supprimerIndisponibilite'])->name('disponibilites.indispo.supprimer');
     });
 });
