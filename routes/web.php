@@ -1,13 +1,15 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DisponibiliteController;
+use App\Http\Controllers\FileAttenteController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\FileAttenteController;
+
 Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -54,6 +56,23 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{rendezVous}/annuler', [RendezVousController::class, 'annuler'])->name('rendez-vous.annuler');
     });
 
+    // Secrétaire et médecin : file d'attente
+    Route::middleware(VerifierRole::class . ':secretaire,medecin')->prefix('file-attente')->group(function () {
+        Route::get('/', [FileAttenteController::class, 'index'])->name('file-attente.index');
+        Route::post('/arrivee/{rendezVous}', [FileAttenteController::class, 'arrivee'])->name('file-attente.arrivee');
+        Route::patch('/{entree}/avancer', [FileAttenteController::class, 'avancer'])->name('file-attente.avancer');
+    });
+
+    // Médecin : consultations
+    Route::middleware(VerifierRole::class . ':medecin')->prefix('consultations')->group(function () {
+        Route::get('/', [ConsultationController::class, 'index'])->name('consultations.index');
+        Route::post('/demarrer/{entree}', [ConsultationController::class, 'demarrer'])->name('consultations.demarrer');
+        Route::get('/{consultation}', [ConsultationController::class, 'edit'])->name('consultations.edit');
+        Route::post('/{consultation}/enregistrer', [ConsultationController::class, 'update'])->name('consultations.update');
+        Route::post('/{consultation}/prestations', [ConsultationController::class, 'ajouterPrestation'])->name('consultations.prestations.ajouter');
+        Route::post('/{consultation}/prestations/{prestation}/retirer', [ConsultationController::class, 'retirerPrestation'])->name('consultations.prestations.retirer');
+    });
+
     // Médecin : disponibilités et indisponibilités
     Route::middleware(VerifierRole::class . ':medecin')->prefix('disponibilites')->group(function () {
         Route::get('/', [DisponibiliteController::class, 'index'])->name('disponibilites.index');
@@ -62,10 +81,4 @@ Route::middleware('auth')->group(function () {
         Route::post('/indisponibilites', [DisponibiliteController::class, 'ajouterIndisponibilite'])->name('disponibilites.indispo.ajouter');
         Route::delete('/indisponibilites/{indisponibilite}', [DisponibiliteController::class, 'supprimerIndisponibilite'])->name('disponibilites.indispo.supprimer');
     });
-        // Secrétaire et médecin : file d'attente
-        Route::middleware(VerifierRole::class . ':secretaire,medecin')->prefix('file-attente')->group(function () {
-            Route::get('/', [FileAttenteController::class, 'index'])->name('file-attente.index');
-            Route::post('/arrivee/{rendezVous}', [FileAttenteController::class, 'arrivee'])->name('file-attente.arrivee');
-            Route::patch('/{entree}/avancer', [FileAttenteController::class, 'avancer'])->name('file-attente.avancer');
-        });
 });
