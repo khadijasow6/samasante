@@ -8,7 +8,7 @@ use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FileAttenteController;
-Route::redirect('/', '/connexion');
+Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
 Route::redirect('/login', '/connexion')->name('login');

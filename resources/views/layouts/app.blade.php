@@ -48,7 +48,7 @@
             'secretaire' => [
                 ['Tableau de bord', 'tableau-de-bord'],
                 ['Agenda', 'rendez-vous.index'],
-                ['File d\'attente', 'file-attente.index'],
+                ['File d\'attente', '#'],
                 ['Patients', 'patients.index'],
                 ['Facturation', '#'],
                 ['Organismes', '#'],
@@ -56,7 +56,7 @@
             'medecin' => [
                 ['Tableau de bord', 'tableau-de-bord'],
                 ['Agenda', '#'],
-                ['File d\'attente', '#'],
+                ['File d\'attente', 'file-attente.index'],
                 ['Patients', '#'],
                 ['Consultations', '#'],
                 ['Disponibilités', 'disponibilites.index'],
