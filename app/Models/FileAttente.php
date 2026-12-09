@@ -9,13 +9,17 @@ class FileAttente extends Model
     protected $table = 'file_attente';
 
     protected $fillable = [
-        'rendez_vous_id', 'patient_id', 'medecin_id', 'numero_ordre',
-        'statut', 'heure_arrivee',
+        'rendez_vous_id', 'patient_id', 'medecin_id',
+        'numero_ordre', 'statut', 'heure_arrivee',
+    ];
+
+    protected $casts = [
+        'heure_arrivee' => 'datetime',
     ];
 
     public function rendezVous()
     {
-        return $this->belongsTo(RendezVous::class, 'rendez_vous_id');
+        return $this->belongsTo(RendezVous::class);
     }
 
     public function patient()

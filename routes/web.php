@@ -7,7 +7,7 @@ use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\FileAttenteController;
 Route::redirect('/', '/connexion');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -62,4 +62,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/indisponibilites', [DisponibiliteController::class, 'ajouterIndisponibilite'])->name('disponibilites.indispo.ajouter');
         Route::delete('/indisponibilites/{indisponibilite}', [DisponibiliteController::class, 'supprimerIndisponibilite'])->name('disponibilites.indispo.supprimer');
     });
+        // Secrétaire et médecin : file d'attente
+        Route::middleware(VerifierRole::class . ':secretaire,medecin')->prefix('file-attente')->group(function () {
+            Route::get('/', [FileAttenteController::class, 'index'])->name('file-attente.index');
+            Route::post('/arrivee/{rendezVous}', [FileAttenteController::class, 'arrivee'])->name('file-attente.arrivee');
+            Route::patch('/{entree}/avancer', [FileAttenteController::class, 'avancer'])->name('file-attente.avancer');
+        });
 });
