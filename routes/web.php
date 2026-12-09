@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PersonnelController;
+use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +35,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{compte}/basculer', [PersonnelController::class, 'basculer'])->name('personnel.basculer');
     });
 
-    // Secrétaire et médecin : gestion des patients
+    // Secrétaire et médecin : patients
     Route::middleware(VerifierRole::class . ':secretaire,medecin')->prefix('patients')->group(function () {
         Route::get('/', [PatientController::class, 'index'])->name('patients.index');
         Route::get('/nouveau', [PatientController::class, 'create'])->name('patients.create');
@@ -42,6 +43,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/{patient}', [PatientController::class, 'show'])->name('patients.show');
         Route::get('/{patient}/modifier', [PatientController::class, 'edit'])->name('patients.edit');
         Route::put('/{patient}', [PatientController::class, 'update'])->name('patients.update');
+    });
+
+    // Secrétaire et médecin : agenda et rendez-vous
+    Route::middleware(VerifierRole::class . ':secretaire,medecin')->prefix('rendez-vous')->group(function () {
+        Route::get('/', [RendezVousController::class, 'index'])->name('rendez-vous.index');
+        Route::get('/nouveau', [RendezVousController::class, 'create'])->name('rendez-vous.create');
+        Route::post('/', [RendezVousController::class, 'store'])->name('rendez-vous.store');
+        Route::get('/{rendezVous}', [RendezVousController::class, 'show'])->name('rendez-vous.show');
+        Route::patch('/{rendezVous}/annuler', [RendezVousController::class, 'annuler'])->name('rendez-vous.annuler');
     });
 
     // Médecin : disponibilités et indisponibilités
