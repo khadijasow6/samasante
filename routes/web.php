@@ -5,6 +5,7 @@ use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\FacturationController;
 use App\Http\Controllers\FileAttenteController;
+use App\Http\Controllers\OrdonnanceController;
 use App\Http\Controllers\OrganismeController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PersonnelController;
@@ -65,7 +66,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{entree}/avancer', [FileAttenteController::class, 'avancer'])->name('file-attente.avancer');
     });
 
-    // Médecin : consultations
+    // Médecin : consultations et ordonnances
     Route::middleware(VerifierRole::class . ':medecin')->prefix('consultations')->group(function () {
         Route::get('/', [ConsultationController::class, 'index'])->name('consultations.index');
         Route::post('/demarrer/{entree}', [ConsultationController::class, 'demarrer'])->name('consultations.demarrer');
@@ -73,6 +74,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/{consultation}/enregistrer', [ConsultationController::class, 'update'])->name('consultations.update');
         Route::post('/{consultation}/prestations', [ConsultationController::class, 'ajouterPrestation'])->name('consultations.prestations.ajouter');
         Route::post('/{consultation}/prestations/{prestation}/retirer', [ConsultationController::class, 'retirerPrestation'])->name('consultations.prestations.retirer');
+
+        Route::get('/{consultation}/ordonnance', [OrdonnanceController::class, 'show'])->name('ordonnances.show');
+        Route::post('/{consultation}/ordonnance/lignes', [OrdonnanceController::class, 'ajouterLigne'])->name('ordonnances.lignes.ajouter');
+        Route::delete('/{consultation}/ordonnance/lignes/{ligne}', [OrdonnanceController::class, 'retirerLigne'])->name('ordonnances.lignes.retirer');
+        Route::post('/{consultation}/ordonnance/remarques', [OrdonnanceController::class, 'remarques'])->name('ordonnances.remarques');
+        Route::get('/{consultation}/ordonnance/imprimer', [OrdonnanceController::class, 'imprimer'])->name('ordonnances.imprimer');
     });
 
     // Secrétaire : facturation

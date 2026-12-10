@@ -52,6 +52,7 @@
                 <a href="{{ $consultation->lien_visio }}" target="_blank" rel="noopener" class="bouton visio">Ouvrir la salle de visioconférence</a>
             @endif
             <a href="{{ route('patients.show', $consultation->patient) }}" class="bouton clair">Fiche du patient</a>
+            <a href="{{ route('ordonnances.show', $consultation) }}" class="bouton clair">Ordonnance</a>
             <a href="{{ route('consultations.index') }}" class="bouton clair">Retour</a>
         </div>
     </div>
