@@ -3,13 +3,15 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DisponibiliteController;
+use App\Http\Controllers\FacturationController;
 use App\Http\Controllers\FileAttenteController;
+use App\Http\Controllers\OrganismeController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\FacturationController;
+
 Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -73,6 +75,24 @@ Route::middleware('auth')->group(function () {
         Route::post('/{consultation}/prestations/{prestation}/retirer', [ConsultationController::class, 'retirerPrestation'])->name('consultations.prestations.retirer');
     });
 
+    // Secrétaire : facturation
+    Route::middleware(VerifierRole::class . ':secretaire')->prefix('facturation')->group(function () {
+        Route::get('/', [FacturationController::class, 'index'])->name('facturation.index');
+        Route::post('/consultations/{consultation}/facturer', [FacturationController::class, 'facturer'])->name('facturation.facturer');
+        Route::get('/factures/{facture}', [FacturationController::class, 'show'])->name('facturation.show');
+        Route::post('/factures/{facture}/paiements', [FacturationController::class, 'paiement'])->name('facturation.paiement');
+    });
+
+    // Secrétaire : organismes (IPM et assurances)
+    Route::middleware(VerifierRole::class . ':secretaire')->prefix('organismes')->group(function () {
+        Route::get('/', [OrganismeController::class, 'index'])->name('organismes.index');
+        Route::get('/nouveau', [OrganismeController::class, 'create'])->name('organismes.create');
+        Route::post('/', [OrganismeController::class, 'store'])->name('organismes.store');
+        Route::get('/{organisme}/modifier', [OrganismeController::class, 'edit'])->name('organismes.edit');
+        Route::put('/{organisme}', [OrganismeController::class, 'update'])->name('organismes.update');
+        Route::patch('/{organisme}/basculer', [OrganismeController::class, 'basculer'])->name('organismes.basculer');
+    });
+
     // Médecin : disponibilités et indisponibilités
     Route::middleware(VerifierRole::class . ':medecin')->prefix('disponibilites')->group(function () {
         Route::get('/', [DisponibiliteController::class, 'index'])->name('disponibilites.index');
@@ -81,11 +101,4 @@ Route::middleware('auth')->group(function () {
         Route::post('/indisponibilites', [DisponibiliteController::class, 'ajouterIndisponibilite'])->name('disponibilites.indispo.ajouter');
         Route::delete('/indisponibilites/{indisponibilite}', [DisponibiliteController::class, 'supprimerIndisponibilite'])->name('disponibilites.indispo.supprimer');
     });
-        // Secrétaire : facturation
-        Route::middleware(VerifierRole::class . ':secretaire')->prefix('facturation')->group(function () {
-            Route::get('/', [FacturationController::class, 'index'])->name('facturation.index');
-            Route::post('/consultations/{consultation}/facturer', [FacturationController::class, 'facturer'])->name('facturation.facturer');
-            Route::get('/factures/{facture}', [FacturationController::class, 'show'])->name('facturation.show');
-            Route::post('/factures/{facture}/paiements', [FacturationController::class, 'paiement'])->name('facturation.paiement');
-        });
 });

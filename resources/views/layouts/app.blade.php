@@ -51,7 +51,7 @@
                 ['File d\'attente', 'file-attente.index'],
                 ['Patients', 'patients.index'],
                 ['Facturation', 'facturation.index'],
-                ['Organismes', '#'],
+                ['Organismes', 'organismes.index'],
             ],
             'medecin' => [
                 ['Tableau de bord', 'tableau-de-bord'],
