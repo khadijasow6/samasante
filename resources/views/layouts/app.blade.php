@@ -66,7 +66,7 @@
                 ['Tableau de bord', 'tableau-de-bord'],
                 ['Comptes du personnel', 'personnel.index'],
                 ['Spécialités', 'specialites.index'],
-                ['Prestations et tarifs', '#'],
+                ['Prestations et tarifs', 'prestations.index'],
             ],
         ];
     @endphp

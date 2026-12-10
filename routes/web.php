@@ -13,6 +13,7 @@ use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SpecialiteController;
+use App\Http\Controllers\PrestationController;
 Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -116,5 +117,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/{specialite}/modifier', [SpecialiteController::class, 'edit'])->name('specialites.edit');
         Route::put('/{specialite}', [SpecialiteController::class, 'update'])->name('specialites.update');
         Route::delete('/{specialite}', [SpecialiteController::class, 'destroy'])->name('specialites.destroy');
+    });
+    
+    // Administrateur : catalogue des prestations et tarifs
+    Route::middleware(VerifierRole::class . ':administrateur')->prefix('prestations')->group(function () {
+        Route::get('/', [PrestationController::class, 'index'])->name('prestations.index');
+        Route::get('/nouvelle', [PrestationController::class, 'create'])->name('prestations.create');
+        Route::post('/', [PrestationController::class, 'store'])->name('prestations.store');
+        Route::get('/{prestation}/modifier', [PrestationController::class, 'edit'])->name('prestations.edit');
+        Route::put('/{prestation}', [PrestationController::class, 'update'])->name('prestations.update');
+        Route::patch('/{prestation}/basculer', [PrestationController::class, 'basculer'])->name('prestations.basculer');
     });
 });
