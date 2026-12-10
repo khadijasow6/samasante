@@ -14,6 +14,7 @@ use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SpecialiteController;
 use App\Http\Controllers\PrestationController;
+use App\Http\Controllers\TableauDeBordController;
 Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -27,9 +28,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/deconnexion', [AuthController::class, 'deconnecter'])->name('deconnexion');
 
-    Route::get('/tableau-de-bord', function () {
-        return view('tableau-de-bord');
-    })->name('tableau-de-bord');
+    Route::get('/tableau-de-bord', [TableauDeBordController::class, 'index'])->name('tableau-de-bord');
 
     // Réservé à l'administrateur : comptes du personnel
     Route::middleware(VerifierRole::class . ':administrateur')->prefix('personnel')->group(function () {
