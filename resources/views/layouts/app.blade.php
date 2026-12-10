@@ -65,7 +65,7 @@
             'administrateur' => [
                 ['Tableau de bord', 'tableau-de-bord'],
                 ['Comptes du personnel', 'personnel.index'],
-                ['Spécialités', '#'],
+                ['Spécialités', 'specialites.index'],
                 ['Prestations et tarifs', '#'],
             ],
         ];

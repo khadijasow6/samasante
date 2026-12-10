@@ -12,7 +12,7 @@ use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\RendezVousController;
 use App\Http\Middleware\VerifierRole;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\SpecialiteController;
 Route::redirect('/', '/tableau-de-bord');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
@@ -107,5 +107,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('/horaires/{regle}', [DisponibiliteController::class, 'supprimerRegle'])->name('disponibilites.regle.supprimer');
         Route::post('/indisponibilites', [DisponibiliteController::class, 'ajouterIndisponibilite'])->name('disponibilites.indispo.ajouter');
         Route::delete('/indisponibilites/{indisponibilite}', [DisponibiliteController::class, 'supprimerIndisponibilite'])->name('disponibilites.indispo.supprimer');
+    });
+    
+    // Administrateur : spécialités
+    Route::middleware(VerifierRole::class . ':administrateur')->prefix('specialites')->group(function () {
+        Route::get('/', [SpecialiteController::class, 'index'])->name('specialites.index');
+        Route::post('/', [SpecialiteController::class, 'store'])->name('specialites.store');
+        Route::get('/{specialite}/modifier', [SpecialiteController::class, 'edit'])->name('specialites.edit');
+        Route::put('/{specialite}', [SpecialiteController::class, 'update'])->name('specialites.update');
+        Route::delete('/{specialite}', [SpecialiteController::class, 'destroy'])->name('specialites.destroy');
     });
 });
