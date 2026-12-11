@@ -66,7 +66,7 @@
                             <option value="">— Choisir un médecin —</option>
                             @foreach ($medecins as $medecin)
                                 <option value="{{ $medecin->id }}" @selected($medecinId == $medecin->id)>
-                                    Dr {{ $medecin->name }} @if ($medecin->specialite) ({{ $medecin->specialite->libelle }}) @endif
+                                    Dr {{ $medecin->prenom }} {{ $medecin->name }} @if ($medecin->specialite) ({{ $medecin->specialite->libelle }}) @endif
                                 </option>
                             @endforeach
                         </select>

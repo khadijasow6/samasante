@@ -61,6 +61,7 @@
                 ['Consultations', 'consultations.index'],
                 
                 ['Disponibilités', 'disponibilites.index'],
+            ['Notifications', 'notifications.index'],
             ],
             'administrateur' => [
                 ['Tableau de bord', 'tableau-de-bord'],

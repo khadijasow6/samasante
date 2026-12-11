@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\FacturationController;
@@ -31,6 +32,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tableau-de-bord', [TableauDeBordController::class, 'index'])->name('tableau-de-bord');
     Route::get('/agenda', [AgendaController::class, 'index'])->middleware(VerifierRole::class . ':secretaire,medecin')->name('agenda');
+    Route::middleware(VerifierRole::class . ':medecin')->group(function () {
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/tout-lire', [NotificationController::class, 'toutLire'])->name('notifications.tout-lire');
+        Route::patch('/notifications/{notification}/lire', [NotificationController::class, 'lire'])->name('notifications.lire');
+    });
 
     // Réservé à l'administrateur : comptes du personnel
     Route::middleware(VerifierRole::class . ':administrateur')->prefix('personnel')->group(function () {
