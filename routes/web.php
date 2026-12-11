@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DisponibiliteController;
@@ -29,6 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/deconnexion', [AuthController::class, 'deconnecter'])->name('deconnexion');
 
     Route::get('/tableau-de-bord', [TableauDeBordController::class, 'index'])->name('tableau-de-bord');
+    Route::get('/agenda', [AgendaController::class, 'index'])->middleware(VerifierRole::class . ':secretaire,medecin')->name('agenda');
 
     // Réservé à l'administrateur : comptes du personnel
     Route::middleware(VerifierRole::class . ':administrateur')->prefix('personnel')->group(function () {
@@ -57,6 +59,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [RendezVousController::class, 'store'])->name('rendez-vous.store');
         Route::get('/{rendezVous}', [RendezVousController::class, 'show'])->name('rendez-vous.show');
         Route::patch('/{rendezVous}/annuler', [RendezVousController::class, 'annuler'])->name('rendez-vous.annuler');
+        Route::get('/{rendezVous}/modifier', [RendezVousController::class, 'edit'])->name('rendez-vous.edit');
+        Route::put('/{rendezVous}', [RendezVousController::class, 'update'])->name('rendez-vous.update');
     });
 
     // Secrétaire et médecin : file d'attente

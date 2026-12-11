@@ -205,7 +205,127 @@ class RendezVousController extends Controller
         // Un médecin ne gère que ses propres rendez-vous
         abort_if($utilisateur->estMedecin() && $rendezVous->medecin_id !== $utilisateur->id, 403);
     }
+    /** Modifier un rendez-vous : formulaire */
+    public function edit(Request $request, RendezVous $rendezVous)
+    {
+        $this->autoriser($rendezVous);
 
+        if ($refus = $this->refusModification($rendezVous)) {
+            return redirect()->route('rendez-vous.show', $rendezVous)->with('erreur', $refus);
+        }
+
+        $request->validate(['date' => ['nullable', 'date']]);
+
+        $utilisateur = auth()->user();
+        $medecins = User::where('role', 'medecin')->where('actif', true)->orderBy('name')->get();
+
+        $medecinId = $utilisateur->estMedecin()
+            ? $utilisateur->id
+            : $request->query('medecin_id', $rendezVous->medecin_id);
+        $date = $request->query('date', $rendezVous->date_rdv->format('Y-m-d'));
+
+        $creneaux = [];
+        $medecin = User::where('role', 'medecin')->find($medecinId);
+        if ($medecin) {
+            $creneaux = $this->creneaux->creneauxLibres($medecin, Carbon::parse($date), $rendezVous->id);
+        }
+
+        // Créneau actuel, pré-sélectionné tant que la date et le médecin ne changent pas
+        $creneauActuel = ($date === $rendezVous->date_rdv->format('Y-m-d') && (int) $medecinId === $rendezVous->medecin_id)
+            ? substr($rendezVous->heure_debut, 0, 5) . '-' . substr($rendezVous->heure_fin, 0, 5)
+            : null;
+
+        $rendezVous->load('patient');
+
+        return view('rendez-vous.modifier', compact('rendezVous', 'medecins', 'medecinId', 'date', 'creneaux', 'creneauActuel'));
+    }
+
+    /** Modifier un rendez-vous : enregistrement */
+    public function update(Request $request, RendezVous $rendezVous)
+    {
+        $this->autoriser($rendezVous);
+
+        if ($refus = $this->refusModification($rendezVous)) {
+            return redirect()->route('rendez-vous.show', $rendezVous)->with('erreur', $refus);
+        }
+
+        if (auth()->user()->estMedecin()) {
+            $request->merge(['medecin_id' => auth()->id()]);
+        }
+
+        $donnees = $request->validate([
+            'medecin_id' => ['required', Rule::exists('users', 'id')->where('role', 'medecin')],
+            'date_rdv' => ['required', 'date', 'after_or_equal:today'],
+            'creneau' => ['required', 'regex:/^\d{2}:\d{2}-\d{2}:\d{2}$/'],
+            'type' => ['required', 'in:consultation,suivi'],
+            'motif' => ['nullable', 'string', 'max:255'],
+        ], [
+            'medecin_id.required' => 'Veuillez choisir un médecin.',
+            'date_rdv.after_or_equal' => 'La date ne peut pas être dans le passé.',
+            'creneau.required' => 'Veuillez choisir un créneau.',
+        ]);
+
+        $medecin = User::findOrFail($donnees['medecin_id']);
+        $date = Carbon::parse($donnees['date_rdv']);
+        [$debut, $fin] = explode('-', $donnees['creneau']);
+
+        // On ignore le rendez-vous lui-même : il peut garder son propre créneau
+        if (! $this->creneaux->creneauEstLibre($medecin, $date, $debut, $fin, $rendezVous->id)) {
+            return back()->withInput()
+                ->with('erreur', 'Ce créneau n\'est plus disponible. Choisissez-en un autre.');
+        }
+
+        $rendezVous->update([
+            'medecin_id' => $medecin->id,
+            'date_rdv' => $date->format('Y-m-d'),
+            'heure_debut' => $debut,
+            'heure_fin' => $fin,
+            'type' => $donnees['type'],
+            'motif' => $donnees['motif'] ?? null,
+        ]);
+
+        $rendezVous->load('patient', 'medecin');
+
+        // Alerte pour le médecin si ce n'est pas lui qui a modifié
+        if ($medecin->id !== auth()->id()) {
+            Notification::create([
+                'user_id' => $medecin->id,
+                'rendez_vous_id' => $rendezVous->id,
+                'canal' => 'application',
+                'type' => 'rdv_modifie',
+                'message' => 'Rendez-vous modifié : '
+                    . $rendezVous->patient->prenom . ' ' . $rendezVous->patient->nom
+                    . ' le ' . $date->format('d/m/Y') . ' à ' . $debut . '.',
+            ]);
+        }
+
+        // Nouveau message WhatsApp pour le patient
+        Notification::create([
+            'patient_id' => $rendezVous->patient_id,
+            'rendez_vous_id' => $rendezVous->id,
+            'canal' => 'whatsapp',
+            'type' => 'modification_rdv',
+            'message' => $this->messagePatient($rendezVous),
+            'lien' => $this->lienWhatsApp($rendezVous),
+        ]);
+
+        return redirect()->route('rendez-vous.show', $rendezVous)
+            ->with('succes', 'Le rendez-vous a été modifié.');
+    }
+
+    /** Retourne la raison du refus si le rendez-vous n'est pas modifiable */
+    private function refusModification(RendezVous $rdv): ?string
+    {
+        if ($rdv->statut !== 'programme') {
+            return 'Ce rendez-vous ne peut plus être modifié (patient déjà arrivé, terminé ou annulé).';
+        }
+
+        if ($rdv->urgent) {
+            return 'Un rendez-vous urgent ne se modifie pas : annulez-le et programmez-en un nouveau.';
+        }
+
+        return null;
+    }
     private function messagePatient(RendezVous $rdv): string
     {
         $texte = 'Bonjour ' . $rdv->patient->prenom . ', votre rendez-vous au SAMU Municipal de Dakar est prévu le '

@@ -11,8 +11,9 @@ class CreneauService
     /**
      * Retourne les créneaux libres d'un médecin pour une date donnée.
      * Chaque créneau est un tableau : ['debut' => '08:00', 'fin' => '08:30'].
+     * $ignorerRdvId : un rendez-vous à ne pas compter (utile pour le modifier).
      */
-    public function creneauxLibres(User $medecin, Carbon $date): array
+    public function creneauxLibres(User $medecin, Carbon $date, ?int $ignorerRdvId = null): array
     {
         $jour = $date->dayOfWeekIso; // 1 = lundi ... 7 = dimanche
         $dateTexte = $date->format('Y-m-d');
@@ -30,6 +31,7 @@ class CreneauService
         $rendezVousDuJour = RendezVous::where('medecin_id', $medecin->id)
             ->whereDate('date_rdv', $dateTexte)
             ->where('statut', '!=', 'annule')
+            ->when($ignorerRdvId, fn ($q) => $q->where('id', '!=', $ignorerRdvId))
             ->get();
 
         $libres = [];
@@ -59,9 +61,9 @@ class CreneauService
     /**
      * Vérifie qu'un créneau précis est encore libre (utilisé avant d'enregistrer).
      */
-    public function creneauEstLibre(User $medecin, Carbon $date, string $debut, string $fin): bool
+    public function creneauEstLibre(User $medecin, Carbon $date, string $debut, string $fin, ?int $ignorerRdvId = null): bool
     {
-        foreach ($this->creneauxLibres($medecin, $date) as $creneau) {
+        foreach ($this->creneauxLibres($medecin, $date, $ignorerRdvId) as $creneau) {
             if ($creneau['debut'] === $debut && $creneau['fin'] === $fin) {
                 return true;
             }

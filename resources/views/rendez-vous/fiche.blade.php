@@ -72,6 +72,9 @@
             @endif
 
             @if (! in_array($rendezVous->statut, ['annule', 'termine']))
+            @if ($rendezVous->statut === 'programme' && ! $rendezVous->urgent)
+            <a href="{{ route('rendez-vous.edit', $rendezVous) }}" class="bouton clair">Modifier le rendez-vous</a>
+        @endif
                 <form method="POST" action="{{ route('rendez-vous.annuler', $rendezVous) }}"
                       onsubmit="return confirm('Annuler ce rendez-vous ?');">
                     @csrf

@@ -47,7 +47,7 @@
         $menus = [
             'secretaire' => [
                 ['Tableau de bord', 'tableau-de-bord'],
-                ['Agenda', 'rendez-vous.index'],
+                ['Agenda', 'agenda'],
                 ['File d\'attente', 'file-attente.index'],
                 ['Patients', 'patients.index'],
                 ['Facturation', 'facturation.index'],
@@ -55,7 +55,7 @@
             ],
             'medecin' => [
                 ['Tableau de bord', 'tableau-de-bord'],
-                ['Agenda', 'rendez-vous.index'],
+                ['Agenda', 'agenda'],
                 ['File d\'attente', 'file-attente.index'],
                 ['Patients', 'patients.index'],
                 ['Consultations', 'consultations.index'],
