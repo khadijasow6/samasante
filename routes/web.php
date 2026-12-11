@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SpecialiteController;
 use App\Http\Controllers\PrestationController;
 use App\Http\Controllers\TableauDeBordController;
-Route::redirect('/', '/tableau-de-bord');
+Route::get('/', function () {
+    return auth()->check() ? redirect()->route('tableau-de-bord') : view('accueil');
+})->name('accueil');
 
 // Laravel redirige vers la route « login » les visiteurs non connectés
 Route::redirect('/login', '/connexion')->name('login');
